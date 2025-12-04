@@ -1,0 +1,72 @@
+generator client {
+    provider = "prisma-client-js"
+    previewFeatures = ["fullTextSearch"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id              String    @id @default(uuid())
+    email           String    @unique
+    username        String    @unique
+    passwordHash    String
+    isActive        Boolean   @default(true)
+    lastLoginAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+    
+    // Relations
+    createdTasks    Task[]    @relation("CreatorTasks")
+    assignedTasks   Task[]    @relation("AssigneeTasks")
+    
+    @@map("users")
+    @@index([email])
+    @@index([username])
+    @@index([createdAt])
+}
+
+model Task {
+    id              String    @id @default(uuid())
+    title           String    @db.VarChar(255)
+    description     String?
+    status          TaskStatus @default(TODO)
+    priority        Priority  @default(MEDIUM)
+    dueDate         DateTime?
+    completedAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+    
+    // Foreign keys
+    creatorId       String
+    assigneeId      String?
+    
+    // Relations
+    creator         User      @relation("CreatorTasks", fields: [creatorId], references: [id])
+    assignee        User?     @relation("AssigneeTasks", fields: [assigneeId], references: [id])
+    
+    @@map("tasks")
+    @@index([creatorId])
+    @@index([assigneeId])
+    @@index([status])
+    @@index([priority])
+    @@index([createdAt])
+    @@fulltext([title, description])
+}
+
+enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    REVIEW
+    DONE
+    ARCHIVED
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}

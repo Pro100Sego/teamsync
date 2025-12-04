@@ -1,0 +1,27 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "Выполнение проверок перед коммитом..."
+
+# Проверка линтинга
+npm run lint:check
+if [ $? -ne 0 ]; then
+  echo "ESLint не пройден. Выполните 'npm run lint' для исправления"
+  exit 1
+fi
+
+# Проверка форматирования
+npm run format:check
+if [ $? -ne 0 ]; then
+  echo "Prettier не пройден. Выполните 'npm run format' для исправления"
+  exit 1
+fi
+
+# Запуск тестов
+npm run test
+if [ $? -ne 0 ]; then
+  echo "есты не пройдены. Исправьте тесты перед коммитом"
+  exit 1
+fi
+
+echo "All checks passed!"
