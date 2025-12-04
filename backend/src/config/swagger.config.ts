@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
-import { DocumentBuilder, SwaggerCustomOptions } from '@nestjs/swagger';
+import type { SwaggerCustomOptions } from '@nestjs/swagger';
+import { DocumentBuilder } from '@nestjs/swagger';
 
 export default registerAs('swagger', () => {
   const config = new DocumentBuilder()
